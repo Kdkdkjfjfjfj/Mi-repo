@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mascota Virtual Hablando</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #0d0d0d;
+        }
+
+        /* Carcasa del dispositivo */
+        .dispositivo {
+            padding: 8mm;
+            background-color: #1a1a1a;
+            border-radius: 6mm;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+            border: 1px solid #2b2b2b;
+        }
+
+        /* Pantalla con dimensiones físicas exactas */
+        .pantalla {
+            width: 51.2mm;
+            height: 35.7mm;
+            background-color: #050505;
+            border-radius: 2mm;
+            overflow: hidden;
+            box-sizing: border-box;
+            padding: 4mm;
+            
+            /* Distribución vertical para Ojos y Boca */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* --- SECCIÓN DE OJOS --- */
+        .rostro-superior {
+            display: flex;
+            justify-content: center;
+            gap: 8mm;
+            width: 100%;
+            margin-top: 1mm;
+        }
+
+        .ojo-contenedor {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 10mm;
+            height: 10mm;
+            animation: mirada 6s infinite ease-in-out;
+        }
+
+        .ojo {
+            width: 9mm;
+            height: 9mm;
+            background-color: #00f3ff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.6), 
+                        inset 0 0 3px rgba(255, 255, 255, 0.8);
+            transform-origin: center;
+        }
+
+        .parpadear {
+            animation: parpadeoRapido 0.2s linear;
+        }
+
+        /* --- SECCIÓN DE LA BOCA (HABLANDO) --- */
+        .rostro-inferior {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 8mm;
+            width: 100%;
+            margin-bottom: 1mm;
+        }
+
+        .boca {
+            /* Dimensiones base (Boca cerrada/neutra) */
+            width: 10mm;
+            height: 1.5mm;
+            background-color: #00f3ff;
+            border-radius: 4mm;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+            
+            /* Transición ultra rápida para simular fluidez de voz */
+            transition: width 0.08s ease, height 0.08s ease, border-radius 0.08s ease;
+        }
+
+        /* --- ANIMACIONES CSS --- */
+        @keyframes parpadeoRapido {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.05); }
+        }
+
+        @keyframes mirada {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(0.4mm, -0.2mm); }
+            40% { transform: translate(-0.4mm, 0.2mm); }
+            60% { transform: translate(0mm, 0mm); }
+            80% { transform: translate(0.4mm, 0.3mm); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dispositivo">
+        <div class="pantalla">
+            <!-- Zona Ojos -->
+            <div class="rostro-superior">
+                <div class="ojo-contenedor"><div class="ojo" id="ojo-izq"></div></div>
+                <div class="ojo-contenedor"><div class="ojo" id="ojo-der"></div></div>
+            </div>
+            
+            <!-- Zona Boca -->
+            <div class="rostro-inferior">
+                <div class="boca" id="boca"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const ojoIzq = document.getElementById('ojo-izq');
+        const ojoDer = document.getElementById('ojo-der');
+        const boca = document.getElementById('boca');
+
+        // Bucle de parpadeo orgánico e irregular
+        function programarParpadeo() {
+            const proximoParpadeo = Math.random() * (4500 - 2000) + 2000;
+            setTimeout(() => {
+                ojoIzq.classList.add('parpadear');
+                ojoDer.classList.add('parpadear');
+                setTimeout(() => {
+                    ojoIzq.classList.remove('parpadear');
+                    ojoDer.classList.remove('parpadear');
+                }, 200);
+                programarParpadeo();
+            }, proximoParpadeo);
+        }
+
+        // Simulación de los movimientos de la boca al hablar (Visemas aleatorios)
+        function animarHabla() {
+            // Elige una "forma de boca" al azar simulando sílabas de voz
+            const formas = [
+                { w: "8mm", h: "1.5mm", r: "4mm" },   // Cerrada / M-P-B
+                { w: "12mm", h: "4mm", r: "50%" },   // Abierta ancha / A-E
+                { w: "6mm", h: "6mm", r: "50%" },    // Redonda / O-U
+                { w: "10mm", h: "3mm", r: "3mm" },   // Entreabierta / I-ST
+                { w: "13mm", h: "2mm", r: "1mm" }    // Sonrisa al hablar
+            ];
+
+            // Selecciona un estado aleatorio
+            const estado = formas[Math.floor(Math.random() * formas.length)];
+
+            // Aplica las dimensiones físicamente escaladas al tamaño de la pantalla
+            boca.style.width = estado.w;
+            boca.style.height = estado.h;
+            boca.style.borderRadius = estado.r;
+
+            // Cambia el ritmo del habla de forma irregular (entre 70ms y 150ms) para que suene natural
+            const proximaSilaba = Math.random() * (150 - 70) + 70;
+            setTimeout(animarHabla, proximaSilaba);
+        }
+
+        // Inicializar animaciones
+        programarParpadeo();
+        animarHabla();
+    </script>
+</body>
+</html>
